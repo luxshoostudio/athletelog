@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-01T11:10:00-08:00",
+ "updated": "2026-12-02T11:00:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -819,6 +819,32 @@
    "carbs": 52,
    "fiber": 5,
    "unit": "杯"
+  },
+  {
+   "id": "2026-12-01-2100-01",
+   "date": "2026-12-01",
+   "time": "21:00",
+   "name": "Kimchi instant noodles with egg",
+   "qty": 1,
+   "unit": "serving",
+   "p": 16,
+   "kcal": 880,
+   "fat": 35,
+   "carbs": 115,
+   "fiber": 4
+  },
+  {
+   "id": "2026-12-02-1000-01",
+   "date": "2026-12-02",
+   "time": "10:00",
+   "name": "Regular Breakfast",
+   "qty": 1,
+   "unit": "serving",
+   "kcal": 470,
+   "p": 30.2,
+   "fat": 8.7,
+   "carbs": 71,
+   "fiber": 17.7
   }
  ]
 }
