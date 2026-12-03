@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-02T11:00:00-08:00",
+ "updated": "2026-12-02T16:40:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -845,6 +845,18 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-02-1330-02",
+   "date": "2026-12-02",
+   "time": "13:30",
+   "name": "Salmon + quinoa rice + bell peppers",
+   "kcal": 700,
+   "p": 37,
+   "fat": 17,
+   "carbs": 95,
+   "fiber": 8,
+   "unit": "plate"
   }
  ]
 }
