@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-02T16:40:00-08:00",
+ "updated": "2026-12-02T21:33:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -857,6 +857,18 @@
    "carbs": 95,
    "fiber": 8,
    "unit": "plate"
+  },
+  {
+   "id": "2026-12-02-2030-03",
+   "date": "2026-12-02",
+   "time": "20:30",
+   "name": "Kimchi tofu soup + macaroni",
+   "kcal": 560,
+   "p": 24,
+   "fat": 14,
+   "carbs": 75,
+   "fiber": 7,
+   "unit": "meal"
   }
  ]
 }
