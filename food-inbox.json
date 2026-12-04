@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-03T11:50:00-08:00",
+ "updated": "2026-12-03T19:07:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -882,6 +882,19 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-03-1600-02",
+   "date": "2026-12-03",
+   "time": "16:00",
+   "name": "think! High Protein Bar (Brownie Crunch)",
+   "qty": 1,
+   "unit": "bar",
+   "kcal": 230,
+   "p": 20,
+   "fat": 8,
+   "carbs": 23,
+   "fiber": 1
   }
  ]
 }
