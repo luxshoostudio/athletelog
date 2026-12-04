@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-03T19:07:00-08:00",
+ "updated": "2026-12-03T21:24:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -895,6 +895,19 @@
    "fat": 8,
    "carbs": 23,
    "fiber": 1
+  },
+  {
+   "id": "2026-12-03-2030-03",
+   "date": "2026-12-03",
+   "time": "20:30",
+   "name": "Chicken breast + Korean spicy pasta + celery 300g",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 735,
+   "p": 70,
+   "fat": 10,
+   "carbs": 85,
+   "fiber": 9
   }
  ]
 }
