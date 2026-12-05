@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-05T09:07:00-08:00",
+ "updated": "2026-12-05T11:02:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -947,6 +947,32 @@
    "fat": 15,
    "carbs": 32,
    "fiber": 4
+  },
+  {
+   "id": "2026-12-05-1000-01",
+   "date": "2026-12-05",
+   "time": "10:00",
+   "name": "Regular Breakfast",
+   "qty": 1,
+   "unit": "serving",
+   "kcal": 470,
+   "p": 30.2,
+   "fat": 8.7,
+   "carbs": 71,
+   "fiber": 17.7
+  },
+  {
+   "id": "2026-12-05-1030-02",
+   "date": "2026-12-05",
+   "time": "10:30",
+   "name": "Egg bacon muffin (half)",
+   "qty": 0.5,
+   "unit": "muffin",
+   "kcal": 150,
+   "p": 7,
+   "fat": 8,
+   "carbs": 14,
+   "fiber": 1
   }
  ]
 }
