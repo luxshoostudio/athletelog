@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-04T22:05:00-08:00",
+ "updated": "2026-12-05T09:07:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -934,6 +934,19 @@
    "fat": 28,
    "carbs": 75,
    "fiber": 6
+  },
+  {
+   "id": "2026-12-04-1400-03",
+   "date": "2026-12-04",
+   "time": "14:00",
+   "name": "Banana + mixed nuts (small handful)",
+   "qty": 1,
+   "unit": "snack",
+   "kcal": 275,
+   "p": 7,
+   "fat": 15,
+   "carbs": 32,
+   "fiber": 4
   }
  ]
 }
