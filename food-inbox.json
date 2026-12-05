@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-05T11:02:00-08:00",
+ "updated": "2026-12-05T15:37:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -972,6 +972,32 @@
    "p": 7,
    "fat": 8,
    "carbs": 14,
+   "fiber": 1
+  },
+  {
+   "id": "2026-12-05-1330-03",
+   "date": "2026-12-05",
+   "time": "13:30",
+   "name": "Mayak eggs (marinated eggs) x3",
+   "qty": 3,
+   "unit": "egg",
+   "kcal": 255,
+   "p": 18,
+   "fat": 16,
+   "carbs": 9,
+   "fiber": 0
+  },
+  {
+   "id": "2026-12-05-1330-04",
+   "date": "2026-12-05",
+   "time": "13:30",
+   "name": "Pita bread",
+   "qty": 1,
+   "unit": "piece",
+   "kcal": 165,
+   "p": 5,
+   "fat": 1,
+   "carbs": 33,
    "fiber": 1
   }
  ]
