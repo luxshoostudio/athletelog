@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-06T11:10:00-08:00",
+ "updated": "2026-12-06T17:38:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -1038,6 +1038,32 @@
    "fat": 3,
    "carbs": 12,
    "fiber": 0
+  },
+  {
+   "id": "2026-12-06-1400-04",
+   "date": "2026-12-06",
+   "time": "14:00",
+   "name": "Strawberry milk protein shake (strawberry 150g, milk 200ml, protein powder)",
+   "qty": 1,
+   "unit": "shake",
+   "kcal": 290,
+   "p": 31,
+   "fat": 6,
+   "carbs": 30,
+   "fiber": 3
+  },
+  {
+   "id": "2026-12-06-1400-05",
+   "date": "2026-12-06",
+   "time": "14:00",
+   "name": "Grapes 300g",
+   "qty": 300,
+   "unit": "g",
+   "kcal": 207,
+   "p": 2,
+   "fat": 0,
+   "carbs": 54,
+   "fiber": 3
   }
  ]
 }
