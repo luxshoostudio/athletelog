@@ -1168,6 +1168,19 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-10-2030-02",
+   "date": "2026-12-10",
+   "time": "20:30",
+   "name": "Chicken soup hot pot (meatballs, vegetables, mushrooms, crab sticks)",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 550,
+   "p": 32,
+   "fat": 20,
+   "carbs": 40,
+   "fiber": 6
   }
  ]
 }
