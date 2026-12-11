@@ -1181,6 +1181,19 @@
    "fat": 20,
    "carbs": 40,
    "fiber": 6
+  },
+  {
+   "id": "2026-12-09-1400-03",
+   "date": "2026-12-09",
+   "time": "14:00",
+   "name": "Fried eggs (2) + European seed grain bread (2 slices) + beef minced pie 120g",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 720,
+   "p": 34,
+   "fat": 38,
+   "carbs": 45,
+   "fiber": 6
   }
  ]
 }
