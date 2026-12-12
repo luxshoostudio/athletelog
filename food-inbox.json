@@ -1207,6 +1207,19 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-11-2030-02",
+   "date": "2026-12-11",
+   "time": "20:30",
+   "name": "Eggs (2) + mini beef patties (4) + bread (2 slices) with light cream cheese + vegetables",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 970,
+   "p": 47,
+   "fat": 55,
+   "carbs": 50,
+   "fiber": 8
   }
  ]
 }
