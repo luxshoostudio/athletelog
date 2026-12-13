@@ -1220,6 +1220,32 @@
    "fat": 55,
    "carbs": 50,
    "fiber": 8
+  },
+  {
+   "id": "2026-12-12-1000-01",
+   "date": "2026-12-12",
+   "time": "10:00",
+   "name": "Seed bread (1 slice) + fried egg (1) + honey buns (2)",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 530,
+   "p": 13.5,
+   "fat": 21,
+   "carbs": 76,
+   "fiber": 4
+  },
+  {
+   "id": "2026-12-12-1400-02",
+   "date": "2026-12-12",
+   "time": "14:00",
+   "name": "Salmon (120g) + green peas (100g) + steamed rice with quinoa (130g)",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 500,
+   "p": 35,
+   "fat": 18,
+   "carbs": 50,
+   "fiber": 7
   }
  ]
 }
