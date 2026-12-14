@@ -1272,6 +1272,19 @@
    "fat": 8,
    "carbs": 23,
    "fiber": 1
+  },
+  {
+   "id": "2026-12-14-1000-01",
+   "date": "2026-12-14",
+   "time": "10:00",
+   "name": "Regular Breakfast",
+   "qty": 1,
+   "unit": "meal",
+   "kcal": 470,
+   "p": 30.2,
+   "fat": 8.7,
+   "carbs": 71,
+   "fiber": 17.7
   }
  ]
 }
