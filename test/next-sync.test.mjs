@@ -165,6 +165,18 @@ describe('merge', () => {
     assert.ok(pushed.state.foodEntries[0]._ts >= 10_000)
   })
 
+  it('keeps the inbox id when a server update replaces a linked food item', () => {
+    const local = structuredClone(day)
+    local.alog_2026_09_11.food[0].inboxId = '2026-09-11-0915-01'
+    const imported = reconcile({ localDays: local, serverState: {}, now: 1_000 })
+    const server = structuredClone(imported.state)
+    server.foodEntries[0].protein = 99
+    server.foodEntries[0]._ts = 9_000
+    const pulled = reconcile({ localDays: local, serverState: server, memory: imported.memory, now: 9_500 })
+    assert.equal(pulled.dayPatches.alog_2026_09_11.food[0].inboxId, '2026-09-11-0915-01')
+    assert.equal(pulled.dayPatches.alog_2026_09_11.food[0].p, 99)
+  })
+
   it('removes a linked food v1 deleted and leaves an unknown one', () => {
     const imported = reconcile({ localDays: day, serverState: { foodEntries: [{ id: 'keep-me', name: 'tea', protein: 0, calories: 0, fat: 0, carbs: 0, fiber: 0, date: '2026-10-01', time: '15:00', source: 'livy' }] }, now: 1_000 })
     const edited = structuredClone(day)

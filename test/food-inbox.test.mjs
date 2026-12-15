@@ -41,6 +41,7 @@ describe('normalizeInboxEntry', () => {
     assert.equal(norm.inboxId, '2026-11-16-0830-01')
     assert.equal(norm.date, '2026-11-16')
     assert.equal(norm.entry.name, 'greek yogurt')
+    assert.equal(norm.entry.inboxId, entry.id)
     assert.equal(norm.entry.time, '08:30')
     assert.equal(norm.entry.ts, 510)
     assert.equal(norm.entry.kcal, 59)
@@ -101,6 +102,37 @@ describe('mergeInboxEntries', () => {
     assert.equal(second.days.alog_2026_11_16, first.days.alog_2026_11_16)
   })
 
+  it('restores an applied entry lost from the stored day, then stays idempotent', () => {
+    const first = mergeInboxEntries({}, [entry], [])
+    const overwritten = { alog_2026_11_16: { ...day, food: [...day.food] } }
+    const repaired = mergeInboxEntries(overwritten, [entry], first.appliedIds)
+    assert.deepEqual(repaired.applied, [entry.id])
+    assert.equal(repaired.days.alog_2026_11_16.food.length, 2)
+    assert.equal(repaired.days.alog_2026_11_16.food[1].inboxId, entry.id)
+    const again = mergeInboxEntries(repaired.days, [entry], repaired.appliedIds)
+    assert.deepEqual(again.applied, [])
+    assert.equal(again.days.alog_2026_11_16, repaired.days.alog_2026_11_16)
+  })
+
+  it('recognizes an already applied legacy item without an inbox id', () => {
+    const legacy = { ...normalizeInboxEntry(entry).entry }
+    delete legacy.inboxId
+    const days = { alog_2026_11_16: { ...day, food: [legacy] } }
+    const result = mergeInboxEntries(days, [entry], [entry.id])
+    assert.deepEqual(result.applied, [])
+    assert.equal(result.days.alog_2026_11_16, days.alog_2026_11_16)
+  })
+
+  it('does not let one legacy item stand for two identical inbox entries', () => {
+    const other = { ...entry, id: '2026-11-16-0830-02' }
+    const legacy = { ...normalizeInboxEntry(entry).entry }
+    delete legacy.inboxId
+    const days = { alog_2026_11_16: { ...day, food: [legacy] } }
+    const result = mergeInboxEntries(days, [entry, other], [entry.id, other.id])
+    assert.deepEqual(result.applied, [other.id])
+    assert.equal(result.days.alog_2026_11_16.food.length, 2)
+  })
+
   it('skips invalid entries and keeps the valid ones', () => {
     const bad = { ...entry, id: 'bad-1', date: 'not-a-date' }
     const { applied, skipped, days: next } = mergeInboxEntries({}, [bad, entry], [])
@@ -121,6 +153,7 @@ describe('mergeInboxEntries', () => {
 describe('dayKeyForDate', () => {
   it('matches the app day key format', () => {
     assert.equal(dayKeyForDate('2026-11-16'), 'alog_2026_11_16')
+    assert.equal(dayKeyForDate('2026-12-14'), 'alog_2026_12_14')
   })
 })
 
@@ -142,5 +175,42 @@ describe('fetchInboxEntries', () => {
     assert.deepEqual(await fetchInboxEntries(failing, foodInboxUrls()), [])
     const wrongVersion = async () => ({ ok: true, json: async () => ({ version: 99, entries: [entry] }) })
     assert.deepEqual(await fetchInboxEntries(wrongVersion, ['./food-inbox.json']), [])
+  })
+})
+
+describe('browser inbox sync', () => {
+  it('reloads the open day after writing a merged inbox entry', async () => {
+    const saved = new Map([['alog_2026_11_16', JSON.stringify(day)]])
+    const previous = {
+      window: globalThis.window, document: globalThis.document,
+      localStorage: globalThis.localStorage, fetch: globalThis.fetch,
+      applyNextSyncDays: globalThis.applyNextSyncDays,
+    }
+    let openDay = structuredClone(day)
+    let reloaded = 0
+    try {
+      globalThis.localStorage = {
+        get length() { return saved.size },
+        key: index => [...saved.keys()][index] ?? null,
+        getItem: key => saved.get(key) ?? null,
+        setItem: (key, value) => saved.set(key, String(value)),
+        removeItem: key => saved.delete(key),
+      }
+      globalThis.window = new EventTarget()
+      globalThis.document = { getElementById: () => null, addEventListener: () => {} }
+      globalThis.fetch = async () => ({ ok: true, json: async () => ({ version: FOOD_INBOX_VERSION, entries: [entry] }) })
+      globalThis.applyNextSyncDays = () => {
+        openDay = JSON.parse(saved.get('alog_2026_11_16'))
+        reloaded++
+      }
+      await import('../lib/next-sync-boot.js?food-inbox-test')
+      await globalThis.window.AthleteLogFoodInbox.sync()
+      assert.ok(reloaded > 0)
+      assert.equal(openDay.food.filter(food => food.inboxId === entry.id).length, 1)
+      saved.set('alog_2026_11_16', JSON.stringify(openDay))
+      assert.equal(JSON.parse(saved.get('alog_2026_11_16')).food.length, 2)
+    } finally {
+      Object.assign(globalThis, previous)
+    }
   })
 })
