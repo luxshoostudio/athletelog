@@ -1311,6 +1311,19 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-15-1400-02",
+   "date": "2026-12-15",
+   "time": "14:00",
+   "name": "Strawberry protein shake (milk + kefir + Vega protein powder)",
+   "qty": 1,
+   "unit": "shake",
+   "kcal": 500,
+   "p": 49,
+   "fat": 9,
+   "carbs": 45,
+   "fiber": 5
   }
  ]
 }
