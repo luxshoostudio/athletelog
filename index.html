@@ -1948,6 +1948,15 @@ function isRunExercise(name) {
   return RUN_EXERCISES_LIST.some(r => n.includes(r));
 }
 
+function isStairExercise(name) {
+  return /step[\s-]*master|stair[\s-]*master|stair[\s-]*climb(?:er|ing)?|stair[\s-]*stepper|stair[\s-]*machine|step[\s-]*mill|爬楼机/i.test(name || '');
+}
+
+function isStairCardioRecord(exercise) {
+  return exercise.stair || (isStairExercise(exercise.name)
+    && exercise.sets === undefined && exercise.reps === undefined && exercise.weight === undefined);
+}
+
 function isDistanceSession(session) {
   const type = canonicalSessionType(session);
   return type === 'Running' || type === 'Walking' || type === 'Hiking';
@@ -5100,9 +5109,11 @@ function makePlannedExercise(name) {
   const last = getLastExerciseRecord(name);
   const run = isRunExercise(name);
   const hold = !run && isHoldExercise(name);
-  const exercise = { id:uid(), name, completed:false, run, hold };
+  const stair = !run && isStairExercise(name);
+  const exercise = { id:uid(), name, completed:false, run, hold, stair };
   if (last) {
-    ['sets','reps','weight','distance','runTime','pace'].forEach(field => exercise[field] = String(last[field] || ''));
+    const fields = stair ? ['runTime','pace'] : ['sets','reps','weight','distance','runTime','pace'];
+    fields.forEach(field => exercise[field] = String(last[field] || ''));
     exercise.lastDate = last.key;
     exercise.suggested = true;
   }
@@ -5270,14 +5281,15 @@ function markPrefillEdited(input) {
 function prefillGymInputs(name) {
   updateGymInputMode();
   const last = getLastExerciseRecord(name);
-  const timed = isHoldExercise(name);
+  const stair = isStairExercise(name);
+  const timed = !stair && isHoldExercise(name);
   activeGymPrefill = last ? { name:normalizeExerciseName(name), key:last.key } : null;
   const values = {
     'gym-sets':timed ? '' : (last?.sets || ''),
     'gym-reps':timed ? (last?.durationMin ?? legacyDurationMinutes(last || {})) : (last?.reps || ''),
     'gym-weight':last?.weight || '',
     'gym-distance':last?.distance || '', 'gym-run-time':last?.runTime || '',
-    'gym-pace':last?.pace || calcPacePerMile(last?.distance, last?.runTime) || '',
+    'gym-pace':last?.pace || (stair ? '' : calcPacePerMile(last?.distance, last?.runTime)) || '',
   };
   for (const [id, value] of Object.entries(values)) {
     const input = document.getElementById(id);
@@ -5285,7 +5297,7 @@ function prefillGymInputs(name) {
     input.classList.toggle('suggested-value', Boolean(last && value));
   }
   document.getElementById('gym-last-hint').textContent = last ? `Last ${shortLogDate(last.key)} · values prefilled` : 'No previous entry';
-  const firstVisible = ['gym-sets','gym-reps','gym-distance'].map(id => document.getElementById(id)).find(input => input.style.display !== 'none');
+  const firstVisible = ['gym-sets','gym-reps','gym-distance','gym-run-time'].map(id => document.getElementById(id)).find(input => input.style.display !== 'none');
   if (firstVisible) firstVisible.focus();
 }
 
@@ -5306,7 +5318,8 @@ function addExercise() {
   if (!name) return;
   if (!state.gym.session) state.gym.session = getSessionTemplates()[0]?.name || 'Session';
   const run  = isRunExercise(name);
-  const hold = !run && isHoldExercise(name);
+  const stair = !run && isStairExercise(name);
+  const hold = !run && !stair && isHoldExercise(name);
   const exercise = { id: uid(), name, feeling: currentFeeling || null, completed:false };
   if (run) {
     exercise.distance = normalizeMiles(document.getElementById('gym-distance').value);
@@ -5314,6 +5327,10 @@ function addExercise() {
     exercise.pace = document.getElementById('gym-pace').value.trim()
       || calcPacePerMile(exercise.distance, exercise.runTime);
     exercise.run = true;
+  } else if (stair) {
+    exercise.runTime = document.getElementById('gym-run-time').value.trim();
+    exercise.pace = document.getElementById('gym-pace').value.trim();
+    exercise.stair = true;
   } else if (hold) {
     exercise.durationMin = document.getElementById('gym-reps').value.trim();
     exercise.hold = true;
@@ -5400,7 +5417,8 @@ function updateExerciseField(id, field, value, dayKey) {
 function exerciseRowHTML(e, dayKey) {
   const d = dayKey ? `'${dayKey}'` : `''`;
   const run  = e.run  || isRunExercise(e.name);
-  const hold = !run && (e.hold || isHoldExercise(e.name));
+  const stair = !run && isStairCardioRecord(e);
+  const hold = !run && !stair && (e.hold || isHoldExercise(e.name));
   const suggestedClass = e.suggested ? ' suggested-value' : '';
   const field = (value, placeholder, key) =>
     `<input class="exercise-field${suggestedClass}" value="${escHtml(value || '')}" placeholder="${placeholder}"
@@ -5420,6 +5438,9 @@ function exerciseRowHTML(e, dayKey) {
   if (run) {
     fields = `<div class="exercise-fields" style="grid-template-columns:repeat(4,minmax(0,1fr))">
       ${field(e.distance, 'Miles', 'distance')}${field(e.runTime, 'Duration', 'runTime')}${field(e.pace || calcPacePerMile(e.distance, e.runTime), 'Pace /mile', 'pace')}${rpe}</div>`;
+  } else if (stair) {
+    fields = `<div class="exercise-fields" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      ${field(e.runTime, 'Duration (min)', 'runTime')}${field(e.pace, 'Steps/min', 'pace')}${rpe}</div>`;
   } else if (hold) {
     fields = `<div class="exercise-fields" style="grid-template-columns:repeat(2,minmax(0,1fr))">
       ${field(e.durationMin ?? legacyDurationMinutes(e), 'Duration (min)', 'durationMin')}${rpe}</div>`;
@@ -5430,6 +5451,7 @@ function exerciseRowHTML(e, dayKey) {
 
   const feelBadge = '';
   const tag = run  ? `<span style="font-size:9px;color:var(--blue);font-weight:800;margin-left:4px;">MILES</span>`
+            : stair ? `<span style="font-size:9px;color:var(--blue);font-weight:800;margin-left:4px;">STAIRS</span>`
             : hold ? `<span style="font-size:9px;color:var(--purple);font-weight:800;margin-left:4px;">HOLD</span>` : '';
   return `
   <div class="exercise-row${e.completed ? ' is-complete' : ''}">
@@ -5658,8 +5680,9 @@ function addExerciseToDay(key) {
   day.gym = day.gym || { session:'', exercises:[] };
 
   const run  = isRunExercise(name);
-  const hold = !run && isHoldExercise(name);
-  const exercise = { id: uid(), name, completed: true, run, hold };
+  const stair = !run && isStairExercise(name);
+  const hold = !run && !stair && isHoldExercise(name);
+  const exercise = { id: uid(), name, completed: true, run, hold, stair };
   const sets   = document.getElementById('gym-detail-sets').value.trim();
   const reps   = document.getElementById('gym-detail-reps').value.trim();
   const weight = document.getElementById('gym-detail-weight').value.trim();
@@ -5668,6 +5691,7 @@ function addExerciseToDay(key) {
     exercise.runTime = reps;
     exercise.pace = weight || calcPacePerMile(exercise.distance, reps);
   }
+  else if (stair) { exercise.runTime = reps; exercise.pace = weight; }
   else if (hold) { exercise.durationMin = reps; }
   else { exercise.sets = sets; exercise.reps = reps; exercise.weight = weight; }
 
@@ -5709,14 +5733,17 @@ function updateGymInputMode() {
   const paceEl     = document.getElementById('gym-pace');
   if (!repsEl) return;
   const run  = isRunExercise(name) || (!name.trim() && isDistanceSession(state.gym.session));
-  const hold = !run && isHoldExercise(name);
-  // run mode: distance + time only
-  setsEl.style.display   = (run || hold) ? 'none' : '';
-  repsEl.style.display   = run ? 'none' : '';
-  weightEl.style.display = (run || hold) ? 'none' : '';
+  const stair = !run && isStairExercise(name);
+  const hold = !run && !stair && isHoldExercise(name);
+  // Run: distance, duration, pace. Stairs: duration and steps/min.
+  setsEl.style.display   = (run || stair || hold) ? 'none' : '';
+  repsEl.style.display   = (run || stair) ? 'none' : '';
+  weightEl.style.display = (run || stair || hold) ? 'none' : '';
   distEl.style.display   = run ? '' : 'none';
-  timeEl.style.display   = run ? '' : 'none';
-  paceEl.style.display   = run ? '' : 'none';
+  timeEl.style.display   = (run || stair) ? '' : 'none';
+  paceEl.style.display   = (run || stair) ? '' : 'none';
+  paceEl.placeholder = stair ? 'Steps/min' : 'Pace /mile';
+  timeEl.placeholder = stair ? 'Duration (min)' : 'Duration';
   if (hold) { repsEl.placeholder = 'Duration (min)'; }
   else      { setsEl.placeholder = 'Sets';   repsEl.placeholder = 'Reps'; }
 }
@@ -5730,15 +5757,17 @@ function updateGymDetailInputMode() {
   const name = nameEl.value || '';
   const session = nameEl.dataset.session || '';
   const run = isRunExercise(name) || (!name.trim() && isDistanceSession(session));
-  const hold = !run && isHoldExercise(name);
-  setsEl.style.display = (run || hold) ? 'none' : '';
-  weightEl.style.display = (run || hold) ? 'none' : '';
+  const stair = !run && isStairExercise(name);
+  const hold = !run && !stair && isHoldExercise(name);
+  setsEl.style.display = (run || stair || hold) ? 'none' : '';
+  weightEl.style.display = hold ? 'none' : '';
   setsEl.placeholder = run ? 'Miles' : 'Sets';
-  repsEl.placeholder = (run || hold) ? 'Duration (min)' : 'Reps';
-  weightEl.placeholder = run ? 'Pace /mile' : 'lbs';
+  repsEl.placeholder = (run || stair || hold) ? 'Duration (min)' : 'Reps';
+  weightEl.placeholder = stair ? 'Steps/min' : run ? 'Pace /mile' : 'lbs';
 }
 
 function updateRunPacePreview() {
+  if (isStairExercise(document.getElementById('gym-ex-name')?.value)) return;
   const distance = document.getElementById('gym-distance')?.value.trim();
   const duration = document.getElementById('gym-run-time')?.value.trim();
   const pace = document.getElementById('gym-pace');
@@ -6876,6 +6905,7 @@ function readExerciseMeasurements(body, exercise) {
   const minMatch    = body.match(/(\d+)\s*(?:mins?|minutes?)\b/i);
   const roundMatch  = body.match(/(\d+)\s*rounds?\b/i);
   const distMatch   = body.match(/([\d.]+)\s*(km|miles?|mi)\b/i);
+  const stairPaceMatch = body.match(/([\d.]+)\s*steps?\s*\/\s*min\b/i);
   const bodyweight  = /\bbw\b|\bbodyweight\b/i.test(body);
 
   // RPE is a bare number after the last separator, or bracketed: [8].
@@ -6926,13 +6956,18 @@ function readExerciseMeasurements(body, exercise) {
     if (minutes && !exercise.runTime) exercise.runTime = `${minutes}:00`;
     delete exercise.sets;
     delete exercise.reps;
+  } else if (isStairExercise(exercise.name) && !setsMatch && !repsMatch && !weightMatch) {
+    exercise.stair = true;
+    if (minMatch) exercise.runTime = minMatch[1];
+    else if (secMatch) exercise.runTime = String(+(+secMatch[1] / 60).toFixed(2));
+    if (stairPaceMatch) exercise.pace = stairPaceMatch[1];
   } else if (secMatch) {
     exercise.hold = true; exercise.durationMin = String(+(+secMatch[1] / 60).toFixed(2));
   } else if (minMatch && !repsMatch) {
     exercise.hold = true; exercise.durationMin = minMatch[1];
   }
   if (rpe != null) exercise.feeling = rpe;
-  return Boolean(setsMatch || repsMatch || weightMatch || secMatch || minMatch || distMatch || roundMatch);
+  return Boolean(setsMatch || repsMatch || weightMatch || secMatch || minMatch || distMatch || roundMatch || stairPaceMatch);
 }
 
 const LBS_PER_KG = 2.20462;
@@ -7167,6 +7202,9 @@ function formatExerciseLine(exercise) {
     if (exercise.distance) bits.push(`${exercise.distance}mi`);
     if (exercise.runTime) bits.push(exercise.runTime);
     if (exercise.pace) bits.push(exercise.pace);
+  } else if (isStairCardioRecord(exercise)) {
+    if (exercise.runTime) bits.push(`${exercise.runTime}min`);
+    if (exercise.pace) bits.push(`${exercise.pace} steps/min`);
   } else if (exercise.hold) {
     if (exercise.durationMin) bits.push(`${exercise.durationMin}min`);
     if (exercise.weight) bits.push(exercise.weight === 'bw' ? 'bw' : `${exercise.weight}lbs`);
