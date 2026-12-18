@@ -1003,7 +1003,6 @@ body { background-image:none; }
 #ring-pct, .energy-value.net { color:#ff2d55; }
 .quick-add-select, .food-text-input, .gym-text-input, .gym-num-input, .modal-input,
 .session-select { background:#fff; border:1px solid #e5e5ea; }
-.food-text-input:focus, .gym-text-input:focus, .gym-num-input:focus, .modal-input:focus,
 .voice-icon-btn { width:44px; min-width:44px; height:44px; min-height:44px; padding:0; display:grid; place-items:center; flex:0 0 44px; }
 .voice-icon-btn svg { width:19px; height:19px; fill:#007aff; }
 .voice-icon-btn.recording { background:#ffebef; border-color:#ff2d55; animation:pulseVoice 1.1s ease-in-out infinite; }
@@ -1361,20 +1360,6 @@ button, .action-pill, .freq-pill, .tab-btn, .organic-segment, .exercise-check,
     <!-- PRIMARY: Today + History -->
     <div id="gym-day-list">
       <div class="panel-inner">
-        <div class="organic-segment-label">Session</div>
-        <div class="organic-segments" id="organic-session-segments" aria-label="Session templates"></div>
-        <div class="session-bar">
-          <div class="session-control">
-            <div class="session-label">Session</div>
-            <select class="session-select" id="session-select" onchange="onSessionChange()">
-              <option value="">Choose session</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Session-based exercise suggestions -->
-        <div id="session-suggestions" class="hidden" style="margin-bottom:18px;"></div>
-
         <!-- Exercise shortcuts. Each group renders its own label. -->
         <div class="freq-ex-panel">
           <div id="freq-ex-body" style="padding:2px 0 4px;"></div>
@@ -3118,8 +3103,6 @@ function refreshAfterDayRoll() {
   renderLogTab();
   const gymPanel = document.getElementById('gym-panel');
   if (gymPanel && gymPanel.classList.contains('active')) {
-    renderOrganicSessionSegments();
-    renderSessionSuggestions();
     renderExerciseList();
     renderFreqExercises();
     renderGymHistory();
@@ -5105,154 +5088,12 @@ function shortLogDate(key) {
   return month && day ? `${month}-${day}` : '';
 }
 
-function makePlannedExercise(name) {
-  const last = getLastExerciseRecord(name);
-  const run = isRunExercise(name);
-  const hold = !run && isHoldExercise(name);
-  const stair = !run && isStairExercise(name);
-  const exercise = { id:uid(), name, completed:false, run, hold, stair };
-  if (last) {
-    const fields = stair ? ['runTime','pace'] : ['sets','reps','weight','distance','runTime','pace'];
-    fields.forEach(field => exercise[field] = String(last[field] || ''));
-    exercise.lastDate = last.key;
-    exercise.suggested = true;
-  }
-  return exercise;
-}
-
-function loadTemplatePlan(template) {
-  const existing = new Set(state.gym.exercises.map(exercise => normalizeExerciseName(exercise.name)));
-  const recent = recentSessionDays(template.name, 30).find(day => (day.gym?.exercises || []).length);
-  const recentNames = recent
-    ? recent.gym.exercises.map(exercise => exercise.name).filter(Boolean)
-    : [];
-  const planNames = recentNames.length ? recentNames : template.exercises;
-  let added = 0;
-  for (const name of planNames) {
-    const normalized = normalizeExerciseName(name);
-    if (!normalized || existing.has(normalized)) continue;
-    state.gym.exercises.push(makePlannedExercise(name));
-    existing.add(normalized);
-    added++;
-  }
-  return added;
-}
-
 function initGymTab() {
-  const sel = document.getElementById('session-select');
-  sel.innerHTML = '<option value="">Choose session</option>';
-  for (const template of getSessionTemplates()) {
-    sel.innerHTML += `<option value="${escHtml(template.name)}">${escHtml(template.name)}</option>`;
-  }
-  syncSessionSelect(sel, state.gym.session || '');
-  renderOrganicSessionSegments();
   renderFeelingRow();
-  renderSessionSuggestions();
   renderExerciseList();
   renderFreqExercises();
   renderGymHistory();
   updateGymInputMode();
-}
-
-function onSessionChange() {
-  selectOrganicSession(document.getElementById('session-select').value);
-}
-
-function selectOrganicSession(session) {
-  if (!session) return;
-  const template = getSessionTemplates().find(item => item.name === session);
-  const switchingSession = Boolean(state.gym.session
-    && canonicalSessionType(state.gym.session) !== canonicalSessionType(session));
-  if (switchingSession) {
-    state.gym.exercises = state.gym.exercises.filter(exercise => exercise.completed);
-  }
-  state.gym.session = session;
-  if (template) loadTemplatePlan(template);
-  syncSessionSelect(document.getElementById('session-select'), session);
-  const exerciseName = document.getElementById('gym-ex-name');
-  if (exerciseName) {
-    const distanceSession = isDistanceSession(session);
-    if (distanceSession && !exerciseName.value.trim()) exerciseName.value = canonicalSessionType(session);
-    else if (!distanceSession && isDistanceSession(exerciseName.value)) exerciseName.value = '';
-  }
-  saveState();
-  updateGymInputMode();
-  renderOrganicSessionSegments();
-  renderSessionSuggestions();
-  renderExerciseList();
-  renderFreqExercises();
-}
-
-function selectCustomSession() {
-  const name = prompt('Custom workout name');
-  if (!name || !name.trim()) return;
-  selectOrganicSession(name.trim());
-}
-
-function syncSessionSelect(sel, session) {
-  if (!sel) return;
-  const name = String(session || '');
-  let exact = false;
-  for (const option of sel.options) if (option.value === name) exact = true;
-  sel.value = exact ? name : '';
-}
-
-function sessionNameKey(name) {
-  return String(name || '').trim().toLowerCase();
-}
-
-function customSessionNames(activeSession, historyNames, templateNames, limit = 8) {
-  const templates = new Set((templateNames || []).map(sessionNameKey).filter(Boolean));
-  const seen = new Set();
-  const names = [];
-  // First occurrence wins. Callers pass the active session, then history
-  // newest-first, so the spelling kept is the one used most recently.
-  const add = (name) => {
-    const trimmed = String(name || '').trim();
-    const key = sessionNameKey(trimmed);
-    if (!key || templates.has(key) || seen.has(key)) return;
-    seen.add(key);
-    names.push(trimmed);
-  };
-  add(activeSession);
-  for (const name of historyNames || []) add(name);
-  return names.slice(0, limit);
-}
-
-function renderOrganicSessionSegments() {
-  const container = document.getElementById('organic-session-segments');
-  if (!container) return;
-  const templates = getSessionTemplates();
-  const activeSession = String(state.gym.session || '').trim();
-  const activeKey = sessionNameKey(activeSession);
-  const historyNames = storedGymDays(365).map(day => day.gym && day.gym.session);
-  const customNames = customSessionNames(activeSession, historyNames, templates.map(template => template.name));
-  const templateChips = templates.map(template => `
-    <button class="organic-segment${sessionNameKey(template.name) === activeKey ? ' active' : ''}" data-session="${escHtml(template.name)}" onclick="selectOrganicSession(this.dataset.session)">${escHtml(shortSessionLabel(template.name))}</button>
-  `).join('');
-  const customChips = customNames.map(name => `
-    <button class="organic-segment${sessionNameKey(name) === activeKey ? ' active' : ''}" data-session="${escHtml(name)}" onclick="selectOrganicSession(this.dataset.session)">${escHtml(name)}</button>
-  `).join('');
-  container.innerHTML = templateChips + customChips + `<button class="organic-segment" onclick="selectCustomSession()">Custom</button>`;
-}
-
-function renderSessionSuggestions() {
-  const el = document.getElementById('session-suggestions');
-  if (!el) return;
-  const session = state.gym.session;
-  if (!session) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-
-  el.classList.remove('hidden');
-  const completed = state.gym.exercises.filter(exercise => exercise.completed).length;
-  const recent = recentSessionDays(session, 30);
-  const allSessions = sessionHistoryDays(session);
-  const latest = recent[0] || allSessions[allSessions.length - 1];
-  const lastNumber = latest ? Math.max(1, allSessions.findIndex(day => day.key === latest.key) + 1) : 0;
-  const recentCopy = latest
-    ? `Last session #${lastNumber} · ${formatKey(latest.key)} · ${latest.gym.exercises.length} exercises`
-    : 'No matching workout logged in the last 30 days';
-  el.innerHTML = `<div class="today-plan-title">TODAY'S WORKOUT PLAN</div>
-    <div class="template-note"><span class="template-note-dot"></span><span>${escHtml(recentCopy)} · ${state.gym.exercises.length} planned · ${completed} completed</span></div>`;
 }
 
 function onExNameInput() {
@@ -5316,7 +5157,6 @@ function resetGymEntryForm() {
 function addExercise() {
   const name = document.getElementById('gym-ex-name').value.trim();
   if (!name) return;
-  if (!state.gym.session) state.gym.session = getSessionTemplates()[0]?.name || 'Session';
   const run  = isRunExercise(name);
   const stair = !run && isStairExercise(name);
   const hold = !run && !stair && isHoldExercise(name);
@@ -5350,7 +5190,7 @@ function addExercise() {
   setFeeling(null);
   updateGymInputMode();
   renderExerciseList();
-  renderSessionSuggestions();
+  
 }
 
 // '' means today; anything else is a stored day being backfilled.
@@ -5366,7 +5206,7 @@ function saveGymDay(dayKey, dayState) {
 function afterGymEdit(dayKey) {
   if (!dayKey || dayKey === todayKey()) {
     renderExerciseList();
-    renderSessionSuggestions();
+    
   } else {
     showGymDayDetail(dayKey);
   }
@@ -5464,42 +5304,13 @@ function exerciseRowHTML(e, dayKey) {
   </div>`;
 }
 
-function preloadTodayWorkout() {
-  const api = window.AthleteLogPlan;
-  if (!api?.todayWorkoutPlan || !api.applyTodayWorkout) return false;
-  const plan = readWeekPlan();
-  if (!plan) return false;
-  const workout = plan.days[api.dayKeyForDate(new Date())]?.workout;
-  if (!workout) return false;
-  let canonicalName = canonicalSessionType(workout.name);
-  if (!canonicalName || canonicalName === 'Other') canonicalName = canonicalSessionType(workout.detail);
-  const planned = api.todayWorkoutPlan({
-    plan,
-    date: new Date(),
-    templates: getSessionTemplates(),
-    canonicalName,
-  });
-  const next = api.applyTodayWorkout(state.gym, planned);
-  if (!next.applied) return false;
-  state.gym.session = next.session;
-  state.gym.exercises = next.exercises.map(item => makePlannedExercise(item.name));
-  saveState();
-  return true;
-}
-
 function renderExerciseList() {
-  if (preloadTodayWorkout()) {
-    syncSessionSelect(document.getElementById('session-select'), state.gym.session || '');
-    renderOrganicSessionSegments();
-    renderSessionSuggestions();
-    renderFreqExercises();
-  }
   const list = document.getElementById('exercise-list');
   const completed = state.gym.exercises.filter(exercise => exercise.completed).length;
   const status = document.getElementById('exercise-status');
   if (status) status.textContent = `${completed} completed / ${state.gym.exercises.length} planned`;
   if (!state.gym.exercises.length) {
-    list.innerHTML = '<div class="empty-state">Choose a session to load today\u2019s plan</div>';
+    list.innerHTML = '<div class="empty-state">No exercises yet</div>';
     return;
   }
   list.innerHTML = state.gym.exercises.map(e => exerciseRowHTML(e, '')).join('');
@@ -5609,21 +5420,11 @@ function showGymDayDetail(key) {
   const inner = document.getElementById('gym-detail-inner');
   const isToday = key === todayKey();
 
-  const sessionOptions = getSessionTemplates()
-    .map(t => `<option value="${escHtml(t.name)}"${canonicalSessionType(gym.session) === t.name ? ' selected' : ''}>${escHtml(t.name)}</option>`)
-    .join('');
-
   const completed = (gym.exercises || []).filter(e => e.completed).length;
   const distanceDay = isDistanceSession(gym.session);
 
   inner.innerHTML = `
     ${isToday ? '' : `<div class="detail-backfill">Editing ${escHtml(formatKey(key))} — changes save straight to that day.</div>`}
-
-    <div class="organic-segment-label">Session</div>
-    <select class="quick-add-select" style="width:100%;margin-bottom:16px;"
-            onchange="setGymDaySession('${key}', this.value)">
-      <option value="">No session</option>${sessionOptions}
-    </select>
 
     <div class="organic-segment-label">Add exercise</div>
     <div class="gym-input-wrap" style="margin-bottom:18px;">
@@ -5700,7 +5501,7 @@ function addExerciseToDay(key) {
   showGymDayDetail(key);
   renderGymHistory();
   renderLogTab();
-  if (!dayKey) { renderExerciseList(); renderSessionSuggestions(); }
+  if (!dayKey) { renderExerciseList();  }
 }
 
 function backToGymList() {
@@ -7837,14 +7638,6 @@ function init() {
   checkFirstRun();
   healthOrRelaySync(true);
 
-  // Populate gym sessions
-  const sel = document.getElementById('session-select');
-  sel.innerHTML = '<option value="">Choose session</option>';
-  for (const template of getSessionTemplates()) {
-    const opt = document.createElement('option');
-    opt.value = template.name; opt.textContent = template.name;
-    sel.appendChild(opt);
-  }
 }
 
 function refreshFromLibs() {

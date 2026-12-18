@@ -1,5 +1,5 @@
 // AthleteLog Service Worker: fresh navigations with offline fallback
-const CACHE = 'athletelog-v48';
+const CACHE = 'athletelog-v49';
 const ASSETS = [
   './',
   './index.html',
