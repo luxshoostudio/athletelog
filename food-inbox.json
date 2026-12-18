@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-08T18:35:00-08:00",
+ "updated": "2026-12-17T22:55:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -1389,6 +1389,84 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-17-2200-01",
+   "date": "2026-12-17",
+   "time": "22:00",
+   "name": "Eggs x2 (鸡蛋)",
+   "qty": 2,
+   "unit": "egg",
+   "p": 12.6,
+   "kcal": 144,
+   "fat": 9.6,
+   "carbs": 0.8,
+   "fiber": 0
+  },
+  {
+   "id": "2026-12-17-2200-02",
+   "date": "2026-12-17",
+   "time": "22:00",
+   "name": "Trader Joe's beef meatballs x3",
+   "qty": 3,
+   "unit": "piece",
+   "p": 16.2,
+   "kcal": 207,
+   "fat": 13.5,
+   "carbs": 5.4,
+   "fiber": 0.5
+  },
+  {
+   "id": "2026-12-17-2200-03",
+   "date": "2026-12-17",
+   "time": "22:00",
+   "name": "Bell peppers 150g",
+   "qty": 150,
+   "unit": "g",
+   "p": 1.5,
+   "kcal": 47,
+   "fat": 0.5,
+   "carbs": 9,
+   "fiber": 3.2
+  },
+  {
+   "id": "2026-12-17-2200-04",
+   "date": "2026-12-17",
+   "time": "22:00",
+   "name": "Broccoli 100g",
+   "qty": 100,
+   "unit": "g",
+   "p": 2.8,
+   "kcal": 34,
+   "fat": 0.4,
+   "carbs": 6.6,
+   "fiber": 2.6
+  },
+  {
+   "id": "2026-12-17-2200-05",
+   "date": "2026-12-17",
+   "time": "22:00",
+   "name": "Light cream 3 tbsp",
+   "qty": 3,
+   "unit": "tbsp",
+   "p": 1.3,
+   "kcal": 88,
+   "fat": 8.6,
+   "carbs": 1.7,
+   "fiber": 0
+  },
+  {
+   "id": "2026-12-17-2200-06",
+   "date": "2026-12-17",
+   "time": "22:00",
+   "name": "Seeded wholegrain bread 3 slices",
+   "qty": 3,
+   "unit": "slices",
+   "p": 13.5,
+   "kcal": 260,
+   "fat": 5,
+   "carbs": 43,
+   "fiber": 7
   }
  ]
 }
