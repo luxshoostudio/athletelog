@@ -1480,6 +1480,19 @@
    "fat": 8.7,
    "carbs": 71,
    "fiber": 17.7
+  },
+  {
+   "id": "2026-12-18-1800-02",
+   "date": "2026-12-18",
+   "time": "18:00",
+   "name": "White Sauce Pasta with Peas",
+   "qty": 1,
+   "unit": "serving",
+   "p": 24,
+   "kcal": 790,
+   "fat": 32,
+   "carbs": 98,
+   "fiber": 9
   }
  ]
 }
