@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-18T12:40:00-08:00",
+ "updated": "2026-12-18T23:59:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -1482,17 +1482,17 @@
    "fiber": 17.7
   },
   {
-   "id": "2026-12-18-1800-02",
+   "id": "2026-12-18-2330-01",
    "date": "2026-12-18",
-   "time": "18:00",
-   "name": "White Sauce Pasta with Peas",
+   "time": "23:30",
+   "name": "White sauce pappardelle with peas",
    "qty": 1,
-   "unit": "serving",
-   "p": 24,
-   "kcal": 790,
-   "fat": 32,
-   "carbs": 98,
-   "fiber": 9
+   "unit": "bowl",
+   "p": 29,
+   "kcal": 880,
+   "fat": 30,
+   "carbs": 126,
+   "fiber": 13
   }
  ]
 }
