@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-20T15:05:00-08:00",
+ "updated": "2026-12-31T23:30:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -1628,6 +1628,62 @@
    "fat": 0.7,
    "carbs": 45,
    "fiber": 5
+  },
+  {
+   "id": "2026-12-31-1100-01",
+   "date": "2026-12-31",
+   "time": "11:00",
+   "name": "Scrambled eggs x2 with grain seed toast x2",
+   "qty": 1,
+   "unit": "serving",
+   "p": 20,
+   "kcal": 310,
+   "fat": 12.5,
+   "carbs": 29,
+   "fiber": 4,
+   "source": "nightly-reconcile"
+  },
+  {
+   "id": "2026-12-31-1317-02",
+   "date": "2026-12-31",
+   "time": "13:17",
+   "name": "Honey Greek yogurt 1 cup + apple granola 1 serving (favorite snack combo)",
+   "qty": 1,
+   "unit": "serving",
+   "p": 10,
+   "kcal": 470,
+   "fat": 12,
+   "carbs": 62,
+   "fiber": 4,
+   "source": "nightly-reconcile"
+  },
+  {
+   "id": "2026-12-31-1558-03",
+   "date": "2026-12-31",
+   "time": "15:58",
+   "name": "Green Drink 18 oz",
+   "qty": 18,
+   "unit": "oz",
+   "p": 4,
+   "kcal": 100,
+   "fat": 0.7,
+   "carbs": 23,
+   "fiber": 4.7,
+   "source": "nightly-reconcile"
+  },
+  {
+   "id": "2026-12-31-1559-04",
+   "date": "2026-12-31",
+   "time": "15:59",
+   "name": "Luosifen (river snail rice noodles) 1 pack + meatballs x3",
+   "qty": 1,
+   "unit": "serving",
+   "p": 29,
+   "kcal": 977,
+   "fat": 38,
+   "carbs": 118,
+   "fiber": 6,
+   "source": "nightly-reconcile"
   }
  ]
 }
