@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-31T23:30:00-08:00",
+ "updated": "2027-01-01T23:30:00-08:00",
  "entries": [
   {
    "id": "2026-11-29-0830-01",
@@ -1683,6 +1683,34 @@
    "fat": 38,
    "carbs": 118,
    "fiber": 6,
+   "source": "nightly-reconcile"
+  },
+  {
+   "id": "2027-01-01-1000-01",
+   "date": "2027-01-01",
+   "time": "10:00",
+   "name": "Instant noodles 1 pack + chocolate almonds handful (overnight snack at Priscilla's)",
+   "qty": 1,
+   "unit": "serving",
+   "p": 14,
+   "kcal": 670,
+   "fat": 28,
+   "carbs": 85,
+   "fiber": 4,
+   "source": "nightly-reconcile"
+  },
+  {
+   "id": "2027-01-01-1558-02",
+   "date": "2027-01-01",
+   "time": "15:58",
+   "name": "Stir-fried green peppers with eggs (brunch)",
+   "qty": 1,
+   "unit": "serving",
+   "p": 19,
+   "kcal": 300,
+   "fat": 20,
+   "carbs": 8,
+   "fiber": 2,
    "source": "nightly-reconcile"
   }
  ]
